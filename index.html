@@ -11,6 +11,7 @@
 <script>try{var b=localStorage.getItem("tasksBg")||"";if(/^#/.test(b)){var h=b.length===4?b.replace(/#(.)(.)(.)/,"#$1$1$2$2$3$3"):b,r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),bl=parseInt(h.substr(5,2),16);if((r*299+g*587+bl*114)/1000>150){document.getElementById("sbs").setAttribute("content","default");document.documentElement.className="light";}document.documentElement.style.setProperty("--bg",b);}}catch(e){}</script>
 <meta name="theme-color" content="#0a0b14">
 <meta name="robots" content="noindex">
+<meta name="tasks-launcher" content="3">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -77,9 +78,22 @@ button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weig
   function open(link){
     setup.classList.add('gone'); load.classList.remove('gone'); app.classList.remove('on');
     app.onload = function(){ app.classList.add('on'); setTimeout(function(){ load.classList.add('gone'); }, 150); };
-    var pr = document.getElementById('probe'), cs = getComputedStyle(pr), t = Math.round(parseFloat(cs.paddingTop) || 0), b = Math.round(parseFloat(cs.paddingBottom) || 0);
-    app.src = link + (link.indexOf('?') >= 0 ? '&' : '?') + 'sat=' + t + '&sab=' + b;
+    edges(function(t, b){ app.src = link + (link.indexOf('?') >= 0 ? '&' : '?') + 'sat=' + t + '&sab=' + b + '&lv=3'; });
     setTimeout(function(){ load.classList.add('gone'); app.classList.add('on'); }, 12000);
+  }
+  // how tall the iPhone's top edge (clock) and bottom edge (home bar) are
+  function edges(done){
+    var pr = document.getElementById('probe');
+    function read(){ var cs = getComputedStyle(pr); return [Math.round(parseFloat(cs.paddingTop) || 0), Math.round(parseFloat(cs.paddingBottom) || 0)]; }
+    var tries = 0;
+    (function again(){
+      var v = read(), ios = /iPhone|iPod/.test(navigator.userAgent), alone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      if((v[0] > 0 || !ios || !alone) || tries >= 6){
+        if(ios && alone && v[0] < 20){ var H = Math.max(screen.height, screen.width); v[0] = H >= 874 ? 62 : H >= 852 ? 59 : H >= 812 ? 47 : 20; if(H >= 812 && v[1] < 20) v[1] = 34; }
+        done(Math.min(80, v[0]), Math.min(60, v[1])); return;
+      }
+      tries++; setTimeout(again, 60);
+    })();
   }
   function ask(msg){ load.classList.add('gone'); setup.classList.remove('gone'); document.getElementById('err').textContent = msg || ''; }
   function tryLink(v, errEl){
