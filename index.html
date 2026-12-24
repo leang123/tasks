@@ -9,16 +9,16 @@
 <meta name="apple-mobile-web-app-title" content="Tasks">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" id="sbs">
 <script>try{var b=localStorage.getItem("tasksBg")||"";if(/^#/.test(b)){var h=b.length===4?b.replace(/#(.)(.)(.)/,"#$1$1$2$2$3$3"):b,r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),bl=parseInt(h.substr(5,2),16);if((r*299+g*587+bl*114)/1000<=150){document.getElementById("sbs").setAttribute("content","black-translucent");document.documentElement.className="dark";}document.documentElement.style.setProperty("--bg",b);}}catch(e){}</script>
-<meta name="theme-color" content="#edf2ee">
+<meta name="theme-color" content="#f4f6fb">
 <meta name="robots" content="noindex">
-<meta name="tasks-launcher" content="3">
+<meta name="tasks-launcher" content="4">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Tasks launcher: shows your Tasks app full screen, with its own icon. Your private link is kept only on this device. */
-:root{--bg:#edf2ee;--fg:#13211b;--sub:#5d6b64;--acc:#c98a1d;--card:#f7faf7;--line:rgba(19,48,36,.17)}
-html.dark{--fg:#eef1f8;--sub:#8a93a6;--acc:#f2b84b;--card:#141726;--line:#232842}
+:root{--bg:#f4f6fb;--fg:#141824;--sub:#5f6677;--acc:#4f8ef7;--card:#ffffff;--line:rgba(15,23,42,.14)}
+html.dark{--fg:#eef1f8;--sub:#8a93a6;--acc:#4f8ef7;--card:#141726;--line:#232842}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg);opacity:0;transition:opacity .25s}
@@ -35,7 +35,7 @@ input{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px
 input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,142,247,.25)}
 .row{display:flex;gap:8px;margin-top:10px}
 button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
-.pri{background:var(--acc);color:#fff}html.dark .pri{color:#1a1406}.sec{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.pri{background:var(--acc);color:#fff}.sec{background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .err{color:#f87171;font-size:14px;margin-top:10px;min-height:20px;text-align:center}
 .hint{font-size:13px;color:var(--sub);margin-top:14px;text-align:center}
 .bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:3;display:none;padding:14px;border-radius:16px;background:#b45309;color:#fff;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
@@ -76,10 +76,19 @@ button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weig
   function get(){ try { return localStorage.getItem(KEY) || ''; } catch(e){ return ''; } }
   function put(v){ try { localStorage.setItem(KEY, v); } catch(e){} }
   function clean(v){ v = String(v || '').trim(); var m = v.match(/https:\/\/script\.google\.com\/\S+/); return m ? m[0].replace(/[)\].,;'"]+$/, '') : v; }
+  function fit(){
+    var ios = /iPhone|iPod/.test(navigator.userAgent), alone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if(!ios || !alone) return;
+    var H = Math.max(screen.height, screen.width) > window.innerHeight + 20 && window.innerWidth < window.innerHeight ? Math.max(screen.height, screen.width) : 0;
+    app.style.height = H ? H + 'px' : ''; app.style.bottom = H ? 'auto' : '';
+    document.documentElement.style.height = H ? H + 'px' : ''; document.body.style.height = H ? H + 'px' : '';
+  }
+  window.addEventListener('resize', function(){ setTimeout(fit, 50); }); window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
   function open(link){
+    fit();
     setup.classList.add('gone'); load.classList.remove('gone'); app.classList.remove('on');
     app.onload = function(){ app.classList.add('on'); setTimeout(function(){ load.classList.add('gone'); }, 150); };
-    edges(function(t, b){ app.src = link + (link.indexOf('?') >= 0 ? '&' : '?') + 'sat=' + t + '&sab=' + b + '&lv=3'; });
+    edges(function(t, b){ app.src = link + (link.indexOf('?') >= 0 ? '&' : '?') + 'sat=' + t + '&sab=' + b + '&lv=4'; });
     setTimeout(function(){ load.classList.add('gone'); app.classList.add('on'); }, 12000);
   }
   // how tall the iPhone's top edge (clock) and bottom edge (home bar) are
