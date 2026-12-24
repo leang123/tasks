@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tasks">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="sbs">
-<script>try{var b=localStorage.getItem("tasksBg")||"";if(/^#/.test(b)){var h=b.length===4?b.replace(/#(.)(.)(.)/,"#$1$1$2$2$3$3"):b,r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),bl=parseInt(h.substr(5,2),16);if((r*299+g*587+bl*114)/1000>150){document.getElementById("sbs").setAttribute("content","default");document.documentElement.className="light";}document.documentElement.style.setProperty("--bg",b);}}catch(e){}</script>
-<meta name="theme-color" content="#0a0b14">
+<meta name="apple-mobile-web-app-status-bar-style" content="default" id="sbs">
+<script>try{var b=localStorage.getItem("tasksBg")||"";if(/^#/.test(b)){var h=b.length===4?b.replace(/#(.)(.)(.)/,"#$1$1$2$2$3$3"):b,r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),bl=parseInt(h.substr(5,2),16);if((r*299+g*587+bl*114)/1000<=150){document.getElementById("sbs").setAttribute("content","black-translucent");document.documentElement.className="dark";}document.documentElement.style.setProperty("--bg",b);}}catch(e){}</script>
+<meta name="theme-color" content="#edf2ee">
 <meta name="robots" content="noindex">
 <meta name="tasks-launcher" content="3">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -17,7 +17,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* Tasks launcher: shows your Tasks app full screen, with its own icon. Your private link is kept only on this device. */
-:root{--bg:#0a0b14;--fg:#eef1f8;--sub:#8a93a6;--acc:#4f8ef7;--card:#141726;--line:#232842}
+:root{--bg:#edf2ee;--fg:#13211b;--sub:#5d6b64;--acc:#c98a1d;--card:#f7faf7;--line:rgba(19,48,36,.17)}
+html.dark{--fg:#eef1f8;--sub:#8a93a6;--acc:#f2b84b;--card:#141726;--line:#232842}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg);opacity:0;transition:opacity .25s}
@@ -34,7 +35,7 @@ input{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px
 input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,142,247,.25)}
 .row{display:flex;gap:8px;margin-top:10px}
 button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
-.pri{background:var(--acc);color:#fff}.sec{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.pri{background:var(--acc);color:#fff}html.dark .pri{color:#1a1406}.sec{background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .err{color:#f87171;font-size:14px;margin-top:10px;min-height:20px;text-align:center}
 .hint{font-size:13px;color:var(--sub);margin-top:14px;text-align:center}
 .bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:3;display:none;padding:14px;border-radius:16px;background:#b45309;color:#fff;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
