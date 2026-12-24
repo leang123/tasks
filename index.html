@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tasks">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="sbs">
+<script>try{var b=localStorage.getItem("tasksBg")||"";if(/^#/.test(b)){var h=b.length===4?b.replace(/#(.)(.)(.)/,"#$1$1$2$2$3$3"):b,r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),bl=parseInt(h.substr(5,2),16);if((r*299+g*587+bl*114)/1000>150){document.getElementById("sbs").setAttribute("content","default");document.documentElement.className="light";}document.documentElement.style.setProperty("--bg",b);}}catch(e){}</script>
 <meta name="theme-color" content="#0a0b14">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -18,7 +19,7 @@
 :root{--bg:#0a0b14;--fg:#eef1f8;--sub:#8a93a6;--acc:#4f8ef7;--card:#141726;--line:#232842}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
-#app{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);width:100%;height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;display:block;background:var(--bg);opacity:0;transition:opacity .25s}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg);opacity:0;transition:opacity .25s}
 #app.on{opacity:1}
 .cover{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);background:var(--bg);z-index:2;transition:opacity .3s}
 .cover.gone{opacity:0;pointer-events:none}
@@ -39,9 +40,11 @@ button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weig
 .bar b{display:block;margin-bottom:8px}.bar.on{display:block}
 .bar input{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.3);color:#fff}
 .bar .row button{min-height:44px}
+#probe{position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none}
 </style>
 </head>
 <body>
+<div id="probe"></div>
 <iframe id="app" title="Tasks" allow="clipboard-read; clipboard-write; web-share"></iframe>
 
 <div class="cover" id="load"><img class="logo" src="icon-180.png" alt=""><div class="spin"></div></div>
@@ -74,7 +77,8 @@ button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weig
   function open(link){
     setup.classList.add('gone'); load.classList.remove('gone'); app.classList.remove('on');
     app.onload = function(){ app.classList.add('on'); setTimeout(function(){ load.classList.add('gone'); }, 150); };
-    app.src = link;
+    var pr = document.getElementById('probe'), cs = getComputedStyle(pr), t = Math.round(parseFloat(cs.paddingTop) || 0), b = Math.round(parseFloat(cs.paddingBottom) || 0);
+    app.src = link + (link.indexOf('?') >= 0 ? '&' : '?') + 'sat=' + t + '&sab=' + b;
     setTimeout(function(){ load.classList.add('gone'); app.classList.add('on'); }, 12000);
   }
   function ask(msg){ load.classList.add('gone'); setup.classList.remove('gone'); document.getElementById('err').textContent = msg || ''; }
@@ -99,7 +103,7 @@ button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weig
     if(!/^https:\/\/([a-z0-9-]+\.)?(googleusercontent\.com|script\.google\.com)$/.test(e.origin)) return;
     var d = e.data || {}; if(typeof d !== 'object' || !d.tasks) return;
     if(d.tasks === 'locked') bar.classList.add('on');
-    if(d.tasks === 'theme' && /^#[0-9a-fA-F]{3,8}$/.test(d.bg || '')){ document.documentElement.style.setProperty('--bg', d.bg); var m = document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', d.bg); }
+    if(d.tasks === 'theme' && /^#[0-9a-fA-F]{3,8}$/.test(d.bg || '')){ try { localStorage.setItem('tasksBg', d.bg); } catch(x){} document.documentElement.style.setProperty('--bg', d.bg); var m = document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', d.bg); }
     if(d.tasks === 'ready'){ app.classList.add('on'); load.classList.add('gone'); }
   });
   // a link can also arrive in the address, after a #
