@@ -11,7 +11,11 @@
 <script>try{var b=localStorage.getItem("tasksBg")||"";if(/^#/.test(b)){var h=b.length===4?b.replace(/#(.)(.)(.)/,"#$1$1$2$2$3$3"):b,r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),bl=parseInt(h.substr(5,2),16);if((r*299+g*587+bl*114)/1000<=150){document.getElementById("sbs").setAttribute("content","black-translucent");document.documentElement.className="dark";}document.documentElement.style.setProperty("--bg",b);}}catch(e){}</script>
 <meta name="theme-color" content="#f4f6fb">
 <meta name="robots" content="noindex">
-<meta name="tasks-launcher" content="4">
+<meta name="tasks-launcher" content="5">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="https://n-script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,10 +25,10 @@
 html.dark{--fg:#eef1f8;--sub:#8a93a6;--acc:#4f8ef7;--card:#141726;--line:#232842}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
-#app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg);opacity:0;transition:opacity .25s}
+#app{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;display:block;background:var(--bg);opacity:0;transition:opacity .18s}
 #app.on{opacity:1}
 .cover{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);background:var(--bg);z-index:2;transition:opacity .3s}
-.cover.gone{opacity:0;pointer-events:none}
+.cover.gone{opacity:0;pointer-events:none;transition-duration:.18s}
 .logo{width:96px;height:96px;border-radius:22px;box-shadow:0 16px 40px -14px rgba(0,0,0,.7)}
 .spin{width:22px;height:22px;margin-top:26px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--acc);animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
@@ -76,34 +80,34 @@ button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weig
   function get(){ try { return localStorage.getItem(KEY) || ''; } catch(e){ return ''; } }
   function put(v){ try { localStorage.setItem(KEY, v); } catch(e){} }
   function clean(v){ v = String(v || '').trim(); var m = v.match(/https:\/\/script\.google\.com\/\S+/); return m ? m[0].replace(/[)\].,;'"]+$/, '') : v; }
+  var ios = /iPhone|iPod/.test(navigator.userAgent), alone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches), sent = null;
+  // v5: iOS sometimes reports the screen shorter than it is, which left a gap under the app. Check often, and fill the whole screen every time.
   function fit(){
-    var ios = /iPhone|iPod/.test(navigator.userAgent), alone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     if(!ios || !alone) return;
-    var H = Math.max(screen.height, screen.width) > window.innerHeight + 20 && window.innerWidth < window.innerHeight ? Math.max(screen.height, screen.width) : 0;
-    app.style.height = H ? H + 'px' : ''; app.style.bottom = H ? 'auto' : '';
-    document.documentElement.style.height = H ? H + 'px' : ''; document.body.style.height = H ? H + 'px' : '';
+    var SH = Math.max(screen.height, screen.width), portrait = window.innerWidth < window.innerHeight || screen.width < screen.height, ih = Math.max(window.innerHeight, document.documentElement.clientHeight || 0);
+    var H = portrait && SH - ih > 20 && SH - ih < 120 ? SH : 0, want = H ? H + 'px' : '';
+    if(app.style.height !== want){ app.style.height = want; app.style.bottom = H ? 'auto' : ''; document.documentElement.style.height = want; document.body.style.height = want; }
   }
-  window.addEventListener('resize', function(){ setTimeout(fit, 50); }); window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
+  var fitN = 0, fitT = null;
+  function fitSoon(){ fit(); setTimeout(fit, 80); setTimeout(fit, 350); setTimeout(fit, 900); }
+  function watch(){ clearInterval(fitT); fitN = 0; fitT = setInterval(function(){ fit(); if(++fitN > 24){ clearInterval(fitT); fitT = setInterval(function(){ if(!document.hidden) fit(); }, 2000); } }, 250); }
+  window.addEventListener('resize', fitSoon); window.addEventListener('orientationchange', function(){ setTimeout(fitSoon, 200); });
+  window.addEventListener('pageshow', function(){ fitSoon(); watch(); }); window.addEventListener('focus', fitSoon);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ fitSoon(); watch(); } });
+  // how tall the iPhone's top edge (clock) and bottom edge (home bar) are. A good guess is ready at once, so loading never waits.
+  function readEdges(){
+    var pr = document.getElementById('probe'), cs = getComputedStyle(pr), t = Math.round(parseFloat(cs.paddingTop) || 0), b = Math.round(parseFloat(cs.paddingBottom) || 0), SH = Math.max(screen.height, screen.width);
+    if(ios && alone){ if(t < 20) t = SH >= 874 ? 62 : SH >= 852 ? 59 : SH >= 812 ? 47 : 20; if(b < 20 && SH >= 812) b = 34; }
+    return [Math.min(80, t), Math.min(60, b)];
+  }
+  function tellEdges(){ var v = readEdges(); if(sent && v[0] === sent[0] && v[1] === sent[1]) return; sent = v; try { app.contentWindow.postMessage({ tasks: 'ins', t: v[0], b: v[1] }, '*'); } catch(e){} }
   function open(link){
-    fit();
+    fit(); watch();
     setup.classList.add('gone'); load.classList.remove('gone'); app.classList.remove('on');
-    app.onload = function(){ app.classList.add('on'); setTimeout(function(){ load.classList.add('gone'); }, 150); };
-    edges(function(t, b){ app.src = link + (link.indexOf('?') >= 0 ? '&' : '?') + 'sat=' + t + '&sab=' + b + '&lv=4'; });
+    var v = readEdges(); sent = v;
+    app.onload = function(){ fitSoon(); app.classList.add('on'); setTimeout(function(){ load.classList.add('gone'); }, 60); setTimeout(tellEdges, 400); };
+    app.src = link + (link.indexOf('?') >= 0 ? '&' : '?') + 'sat=' + v[0] + '&sab=' + v[1] + '&lv=5';
     setTimeout(function(){ load.classList.add('gone'); app.classList.add('on'); }, 12000);
-  }
-  // how tall the iPhone's top edge (clock) and bottom edge (home bar) are
-  function edges(done){
-    var pr = document.getElementById('probe');
-    function read(){ var cs = getComputedStyle(pr); return [Math.round(parseFloat(cs.paddingTop) || 0), Math.round(parseFloat(cs.paddingBottom) || 0)]; }
-    var tries = 0;
-    (function again(){
-      var v = read(), ios = /iPhone|iPod/.test(navigator.userAgent), alone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-      if((v[0] > 0 || !ios || !alone) || tries >= 6){
-        if(ios && alone && v[0] < 20){ var H = Math.max(screen.height, screen.width); v[0] = H >= 874 ? 62 : H >= 852 ? 59 : H >= 812 ? 47 : 20; if(H >= 812 && v[1] < 20) v[1] = 34; }
-        done(Math.min(80, v[0]), Math.min(60, v[1])); return;
-      }
-      tries++; setTimeout(again, 60);
-    })();
   }
   function ask(msg){ load.classList.add('gone'); setup.classList.remove('gone'); document.getElementById('err').textContent = msg || ''; }
   function tryLink(v, errEl){
@@ -128,7 +132,7 @@ button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weig
     var d = e.data || {}; if(typeof d !== 'object' || !d.tasks) return;
     if(d.tasks === 'locked') bar.classList.add('on');
     if(d.tasks === 'theme' && /^#[0-9a-fA-F]{3,8}$/.test(d.bg || '')){ try { localStorage.setItem('tasksBg', d.bg); } catch(x){} document.documentElement.style.setProperty('--bg', d.bg); var m = document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', d.bg); }
-    if(d.tasks === 'ready'){ app.classList.add('on'); load.classList.add('gone'); }
+    if(d.tasks === 'ready'){ app.classList.add('on'); load.classList.add('gone'); fitSoon(); tellEdges(); }
   });
   // a link can also arrive in the address, after a #
   var h = decodeURIComponent((location.hash || '').slice(1)); if(h && OK.test(clean(h))){ put(clean(h)); try { history.replaceState(null, '', location.pathname); } catch(e){} }
