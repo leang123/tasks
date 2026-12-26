@@ -11,7 +11,7 @@
 <script>try{var b=localStorage.getItem("tasksBg")||"";if(/^#/.test(b)){var h=b.length===4?b.replace(/#(.)(.)(.)/,"#$1$1$2$2$3$3"):b,r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),bl=parseInt(h.substr(5,2),16);if((r*299+g*587+bl*114)/1000<=150){document.getElementById("sbs").setAttribute("content","black-translucent");document.documentElement.className="dark";}document.documentElement.style.setProperty("--bg",b);}}catch(e){}</script>
 <meta name="theme-color" content="#f4f6fb">
 <meta name="robots" content="noindex">
-<meta name="tasks-launcher" content="6">
+<meta name="tasks-launcher" content="7">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="dns-prefetch" href="https://n-script.googleusercontent.com">
@@ -101,8 +101,12 @@ button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weig
   window.addEventListener('resize', fitSoon); window.addEventListener('orientationchange', function(){ setTimeout(fitSoon, 250); });
   window.addEventListener('pageshow', fitSoon); window.addEventListener('focus', fitSoon);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) fitSoon(); });
-  // the outer page must never scroll: the app does its own scrolling inside
-  window.addEventListener('scroll', function(){ if(window.scrollY || window.scrollX) window.scrollTo(0, 0); }, { passive: true });
+  // the outer page must never scroll: the app does its own scrolling inside.
+  // v7: except while the keyboard is up. iOS moves the page so you can see what you type, and fighting it made the screen jump.
+  var vv = window.visualViewport;
+  function kbUp(){ return !!vv && vv.height < window.innerHeight - 120; }
+  window.addEventListener('scroll', function(){ if(kbUp()) return; if(window.scrollY || window.scrollX) window.scrollTo(0, 0); }, { passive: true });
+  if(vv){ var wasUp = false; vv.addEventListener('resize', function(){ var up = kbUp(); if(wasUp && !up) setTimeout(function(){ if(!kbUp()){ window.scrollTo(0, 0); fit(); } }, 150); wasUp = up; }); }
   // how tall the iPhone's top edge (clock) and bottom edge (home bar) are. A good guess is ready at once, so loading never waits.
   function readEdges(){
     var pr = document.getElementById('probe'), cs = getComputedStyle(pr), t = Math.round(parseFloat(cs.paddingTop) || 0), b = Math.round(parseFloat(cs.paddingBottom) || 0), SH = Math.max(screen.height, screen.width);
@@ -116,7 +120,7 @@ button{flex:1;min-height:50px;border:0;border-radius:14px;font:inherit;font-weig
     setup.classList.add('gone'); load.classList.remove('gone'); app.classList.remove('on');
     var v = readEdges(); sent = v;
     app.onload = function(){ fitSoon(); setTimeout(tellEdges, 400); setTimeout(reveal, 2500); };   // a page that never says it is ready (an error page) still shows
-    app.src = link + (link.indexOf('?') >= 0 ? '&' : '?') + 'sat=' + v[0] + '&sab=' + v[1] + '&lv=6';
+    app.src = link + (link.indexOf('?') >= 0 ? '&' : '?') + 'sat=' + v[0] + '&sab=' + v[1] + '&lv=7';
     setTimeout(function(){ fit(); load.classList.add('gone'); app.classList.add('on'); }, 9000);
   }
   function ask(msg){ load.classList.add('gone'); setup.classList.remove('gone'); document.getElementById('err').textContent = msg || ''; }
